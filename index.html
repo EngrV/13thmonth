@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13th Month Pay Calculator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;padding:25px;
+    background:#edf1f6;
+    font-family:Arial,sans-serif;
+    color:#263445
+}
+.container{
+    max-width:1050px;margin:auto;
+    background:white;padding:28px;
+    border-radius:14px;
+    box-shadow:0 5px 25px #0001
+}
+.header{
+    background:#173b63;color:white;
+    padding:25px;text-align:center;
+    border-radius:10px
+}
+.header h1{margin:0 0 8px}
+.section{
+    margin-top:28px;
+    color:#173b63;
+    border-bottom:2px solid #dce5ef;
+    padding-bottom:10px
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px
+}
+label{
+    display:block;font-weight:bold;
+    font-size:14px;margin-bottom:7px
+}
+input{
+    width:100%;padding:11px;
+    border:1px solid #ccd5df;
+    border-radius:6px;font-size:15px
+}
+table{
+    width:100%;border-collapse:collapse;
+    margin-top:15px
+}
+th,td{
+    border:1px solid #dce3eb;
+    padding:10px;text-align:left
+}
+th{background:#173b63;color:white}
+td input{border:1px solid #ddd}
+.salary-table input{background:#fff9e9}
+button{
+    border:0;padding:11px 17px;
+    border-radius:6px;cursor:pointer;
+    font-weight:bold;margin:5px 3px
+}
+.primary{background:#173b63;color:white}
+.green{background:#198754;color:white}
+.gray{background:#e5ebf2;color:#263445}
+.red{background:#dc3545;color:white}
+.summary{
+    background:#edf5fc;padding:20px;
+    border-radius:10px;margin-top:20px
+}
+.result{
+    color:#176b43;font-size:32px;
+    font-weight:bold
+}
+.countdown{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;margin-top:15px
+}
+.time{
+    background:#173b63;color:white;
+    text-align:center;padding:20px 5px;
+    border-radius:8px
+}
+.time strong{display:block;font-size:30px}
+.time span{font-size:12px}
+.note{font-size:12px;color:#777;line-height:1.5}
+@media(max-width:650px){
+    body{padding:8px}
+    .container{padding:14px}
+    .grid{grid-template-columns:1fr}
+    .countdown{grid-template-columns:repeat(2,1fr)}
+    table{font-size:12px}
+    th,td{padding:5px}
+    button{font-size:12px}
+}
+@media print{
+    body{background:white;padding:0}
+    .container{box-shadow:none}
+    button,.remove-btn{display:none!important}
+    input{border:none!important;background:white!important}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>13TH MONTH PAY CALCULATOR</h1>
+    <p>Employee Payroll Computation</p>
+</div>
+
+<h3 class="section">EMPLOYEE INFORMATION</h3>
+
+<div class="grid">
+
+<div>
+<label>Employee Name</label>
+<input id="employee" placeholder="Employee name">
+</div>
+
+<div>
+<label>Employment Start Date</label>
+<input type="date" id="startDate">
+</div>
+
+<div>
+<label>Possible Last Day of Work</label>
+<input type="date" id="lastDate">
+</div>
+
+<div>
+<label>13th Month Pay Deadline</label>
+<input type="datetime-local" id="deadline">
+</div>
+
+</div>
+
+<h3 class="section">SALARY HISTORY</h3>
+<p class="note">
+Enter the monthly basic salary and the date it became effective.
+You can add multiple salary changes throughout the year.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Effective Date</th>
+<th>Monthly Basic Salary (₱)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+
+<button class="green" onclick="addSalary()">+ ADD SALARY CHANGE</button>
+
+<h3 class="section">MONTHLY SALARY BREAKDOWN</h3>
+
+<table class="salary-table">
+<thead>
+<tr>
+<th>Month</th>
+<th>Basic Salary Earned (₱)</th>
+</tr>
+</thead>
+<tbody id="monthlyBreakdown"></tbody>
+<tfoot>
+<tr>
+<th>TOTAL BASIC SALARY</th>
+<th id="totalSalary">₱0.00</th>
+</tr>
+</tfoot>
+</table>
+
+<div class="summary">
+<h3>13TH MONTH PAY RESULT</h3>
+<p>Employee: <strong id="resultName">Not specified</strong></p>
+<p>Total Basic Salary: <strong id="totalDisplay">₱0.00</strong></p>
+<p>Estimated 13th Month Pay:</p>
+<div class="result" id="payResult">₱0.00</div>
+</div>
+
+<h3 class="section">PAYMENT DEADLINE COUNTDOWN</h3>
+
+<div class="countdown">
+<div class="time">
+<strong id="days">00</strong><span>DAYS</span>
+</div>
+<div class="time">
+<strong id="hours">00</strong><span>HOURS</span>
+</div>
+<div class="time">
+<strong id="minutes">00</strong><span>MINUTES</span>
+</div>
+<div class="time">
+<strong id="seconds">00</strong><span>SECONDS</span>
+</div>
+</div>
+
+<p id="countdownStatus" style="text-align:center;font-weight:bold"></p>
+
+<div style="margin-top:25px">
+<button class="primary" onclick="calculate()">CALCULATE</button>
+<button class="gray" onclick="window.print()">PRINT / SAVE PDF</button>
+<button class="red" onclick="resetAll()">RESET ALL</button>
+</div>
+
+<p class="note">
+Calculation basis: Estimated 13th month pay is total basic salary actually earned during the calendar year divided by 12. This calculator prorates salary periods by calendar days for salary changes and employment start/end dates. For a reliable payroll result, verify the daily-rate divisor and actual basic salary earned against the applicable payroll rules. Unpaid absences and other adjustments may affect actual earnings.
+</p>
+
+</div>
+
+<script>
+
+const months=[
+"January","February","March","April",
+"May","June","July","August",
+"September","October","November","December"
+];
+
+const history=document.getElementById("history");
+const breakdown=document.getElementById("monthlyBreakdown");
+
+function localDate(date){
+    const y=date.getFullYear();
+    const m=String(date.getMonth()+1).padStart(2,"0");
+    const d=String(date.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+}
+
+function money(value){
+    return "₱"+value.toLocaleString("en-PH",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function addSalary(date="",amount=""){
+    const row=document.createElement("tr");
+
+    row.innerHTML=`
+    <td><input type="date" class="effective" value="${date}"></td>
+    <td><input type="number" class="amount" min="0" step="0.01" value="${amount}" placeholder="0.00"></td>
+    <td><button class="red remove-btn" type="button">REMOVE</button></td>
+    `;
+
+    row.querySelector(".remove-btn").onclick=()=>{
+        row.remove();
+        calculate();
+    };
+
+    row.querySelectorAll("input").forEach(input=>{
+        input.addEventListener("input",calculate);
+        input.addEventListener("change",calculate);
+    });
+
+    history.appendChild(row);
+    calculate();
+}
+
+function getDate(value){
+    if(!value)return null;
+    const [y,m,d]=value.split("-").map(Number);
+    return new Date(y,m-1,d);
+}
+
+function addDays(date,days){
+    const result=new Date(date);
+    result.setDate(result.getDate()+days);
+    return result;
+}
+
+function dayDifference(a,b){
+    return Math.round((b-a)/86400000);
+}
+
+function calculate(){
+
+    const start=getDate(document.getElementById("startDate").value);
+    const last=getDate(document.getElementById("lastDate").value);
+
+    const year=2026;
+    const yearStart=new Date(year,0,1);
+    const yearEnd=new Date(year,11,31);
+
+    const rows=[...history.querySelectorAll("tr")];
+
+    const records=rows.map(row=>({
+        date:getDate(row.querySelector(".effective").value),
+        salary:Math.max(0,Number(row.querySelector(".amount").value)||0)
+    })).filter(x=>x.date && x.salary>=0)
+      .sort((a,b)=>a.date-b.date);
+
+    let total=0;
+
+    breakdown.innerHTML="";
+
+    months.forEach((month,index)=>{
+
+        const monthStart=new Date(year,index,1);
+        const monthEnd=new Date(year,index+1,1);
+
+        let periodStart=new Date(Math.max(
+            monthStart.getTime(),
+            yearStart.getTime(),
+            start ? start.getTime() : yearStart.getTime()
+        ));
+
+        let periodEnd=new Date(Math.min(
+            monthEnd.getTime(),
+            last ? addDays(last,1).getTime() : yearEnd.getTime()+86400000
+        ));
+
+        let earned=0;
+
+        if(periodStart<periodEnd){
+
+            let cursor=new Date(periodStart);
+
+            while(cursor<periodEnd){
+
+                let currentRate=null;
+                let nextChange=periodEnd;
+
+                for(const record of records){
+
+                    if(record.date<=cursor){
+                        currentRate=record.salary;
+                    }else if(record.date<nextChange){
+                        nextChange=record.date;
+                    }
+                }
+
+                if(currentRate!==null){
+
+                    const days=dayDifference(cursor,nextChange);
+                    const daysInMonth=new Date(
+                        cursor.getFullYear(),
+                        cursor.getMonth()+1,0
+                    ).getDate();
+
+                    earned+=currentRate/daysInMonth*days;
+                }
+
+                cursor=new Date(nextChange);
+            }
+        }
+
+        total+=earned;
+
+        const tr=document.createElement("tr");
+        tr.innerHTML=`
+            <td>${month}</td>
+            <td>${money(earned)}</td>
+        `;
+        breakdown.appendChild(tr);
+    });
+
+    document.getElementById("totalSalary").textContent=money(total);
+    document.getElementById("totalDisplay").textContent=money(total);
+    document.getElementById("payResult").textContent=money(total/12);
+
+    document.getElementById("resultName").textContent=
+        document.getElementById("employee").value || "Not specified";
+}
+
+function updateCountdown(){
+
+    const value=document.getElementById("deadline").value;
+
+    if(!value){
+        document.getElementById("countdownStatus").textContent=
+            "Please enter the payment deadline.";
+        return;
+    }
+
+    const difference=new Date(value).getTime()-Date.now();
+
+    if(difference<=0){
+        ["days","hours","minutes","seconds"].forEach(id=>{
+            document.getElementById(id).textContent="00";
+        });
+        document.getElementById("countdownStatus").textContent=
+            "Payment deadline has passed.";
+        return;
+    }
+
+    document.getElementById("days").textContent=
+        Math.floor(difference/86400000);
+
+    document.getElementById("hours").textContent=
+        String(Math.floor(difference/3600000)%24).padStart(2,"0");
+
+    document.getElementById("minutes").textContent=
+        String(Math.floor(difference/60000)%60).padStart(2,"0");
+
+    document.getElementById("seconds").textContent=
+        String(Math.floor(difference/1000)%60).padStart(2,"0");
+
+    document.getElementById("countdownStatus").textContent=
+        "Time remaining until payment deadline";
+}
+
+function resetAll(){
+
+    if(!confirm("Clear all employee information and salary records?"))
+        return;
+
+    ["employee","startDate","lastDate","deadline"].forEach(id=>{
+        document.getElementById(id).value="";
+    });
+
+    history.innerHTML="";
+    addSalary();
+    calculate();
+    updateCountdown();
+}
+
+document.querySelectorAll("#employee,#startDate,#lastDate").forEach(input=>{
+    input.addEventListener("input",calculate);
+    input.addEventListener("change",calculate);
+});
+
+document.getElementById("deadline").addEventListener("change",updateCountdown);
+
+addSalary();
+setInterval(updateCountdown,1000);
+
+</script>
+</body>
+</html>
