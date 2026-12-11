@@ -8,85 +8,156 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
-    margin:0;padding:25px;
+    margin:0;
+    padding:25px;
     background:#edf1f6;
     font-family:Arial,sans-serif;
-    color:#263445
+    color:#263445;
 }
+
 .container{
-    max-width:1050px;margin:auto;
-    background:white;padding:28px;
+    max-width:1050px;
+    margin:auto;
+    background:white;
+    padding:28px;
     border-radius:14px;
-    box-shadow:0 5px 25px #0001
+    box-shadow:0 5px 25px #0001;
 }
+
 .header{
-    background:#173b63;color:white;
-    padding:25px;text-align:center;
-    border-radius:10px
+    background:#173b63;
+    color:white;
+    padding:25px;
+    text-align:center;
+    border-radius:10px;
 }
+
 .header h1{margin:0 0 8px}
+
 .section{
     margin-top:28px;
     color:#173b63;
     border-bottom:2px solid #dce5ef;
-    padding-bottom:10px
+    padding-bottom:10px;
 }
+
 .grid{
     display:grid;
     grid-template-columns:repeat(2,1fr);
-    gap:16px
+    gap:16px;
 }
+
 label{
-    display:block;font-weight:bold;
-    font-size:14px;margin-bottom:7px
+    display:block;
+    font-weight:bold;
+    font-size:14px;
+    margin-bottom:7px;
 }
-input{
-    width:100%;padding:11px;
+
+input,select{
+    width:100%;
+    padding:11px;
     border:1px solid #ccd5df;
-    border-radius:6px;font-size:15px
+    border-radius:6px;
+    font-size:15px;
 }
+
 table{
-    width:100%;border-collapse:collapse;
-    margin-top:15px
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
 }
+
 th,td{
     border:1px solid #dce3eb;
-    padding:10px;text-align:left
+    padding:10px;
+    text-align:left;
 }
-th{background:#173b63;color:white}
-td input{border:1px solid #ddd}
+
+th{
+    background:#173b63;
+    color:white;
+}
+
 .salary-table input{background:#fff9e9}
+
 button{
-    border:0;padding:11px 17px;
-    border-radius:6px;cursor:pointer;
-    font-weight:bold;margin:5px 3px
+    border:0;
+    padding:11px 17px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:5px 3px;
 }
+
 .primary{background:#173b63;color:white}
 .green{background:#198754;color:white}
 .gray{background:#e5ebf2;color:#263445}
 .red{background:#dc3545;color:white}
+
 .summary{
-    background:#edf5fc;padding:20px;
-    border-radius:10px;margin-top:20px
+    background:#edf5fc;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
 }
+
 .result{
-    color:#176b43;font-size:32px;
-    font-weight:bold
+    color:#176b43;
+    font-size:32px;
+    font-weight:bold;
 }
+
 .countdown{
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:10px;margin-top:15px
+    gap:10px;
+    margin-top:15px;
 }
+
 .time{
-    background:#173b63;color:white;
-    text-align:center;padding:20px 5px;
-    border-radius:8px
+    background:#173b63;
+    color:white;
+    text-align:center;
+    padding:20px 5px;
+    border-radius:8px;
 }
-.time strong{display:block;font-size:30px}
+
+.time strong{
+    display:block;
+    font-size:30px;
+}
+
 .time span{font-size:12px}
-.note{font-size:12px;color:#777;line-height:1.5}
+
+.note{
+    font-size:12px;
+    color:#777;
+    line-height:1.5;
+}
+
+.weekday-options{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:10px;
+}
+
+.weekday-options label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-weight:normal;
+    margin:0;
+}
+
+.weekday-options input{
+    width:auto;
+    margin:0;
+}
+
 @media(max-width:650px){
     body{padding:8px}
     .container{padding:14px}
@@ -96,16 +167,21 @@ button{
     th,td{padding:5px}
     button{font-size:12px}
 }
+
 @media print{
     body{background:white;padding:0}
     .container{box-shadow:none}
     button,.remove-btn{display:none!important}
-    input{border:none!important;background:white!important}
+    input,select{
+        border:none!important;
+        background:white!important;
+    }
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <div class="header">
@@ -118,99 +194,213 @@ button{
 <div class="grid">
 
 <div>
-<label>Employee Name</label>
-<input id="employee" placeholder="Employee name">
+    <label>Employee Name</label>
+    <input id="employee" placeholder="Employee name">
 </div>
 
 <div>
-<label>Employment Start Date</label>
-<input type="date" id="startDate">
+    <label>Employment Start Date</label>
+    <input type="date" id="startDate">
 </div>
 
 <div>
-<label>Possible Last Day of Work</label>
-<input type="date" id="lastDate">
+    <label>Possible Last Day of Work</label>
+    <input type="date" id="lastDate">
 </div>
 
 <div>
-<label>13th Month Pay Deadline</label>
-<input type="datetime-local" id="deadline">
+    <label>Calculation Year</label>
+    <input type="number" id="year" value="2026" min="2000" max="2100">
+</div>
+
+<div>
+    <label>13th Month Pay Deadline</label>
+    <input type="datetime-local" id="deadline">
 </div>
 
 </div>
 
-<h3 class="section">SALARY HISTORY</h3>
+<h3 class="section">DAILY BASIC WAGE HISTORY</h3>
+
 <p class="note">
-Enter the monthly basic salary and the date it became effective.
-You can add multiple salary changes throughout the year.
+Enter your daily basic wage and the date it became effective.
+For example, if your daily wage is ₱464, enter 464.
+Add another record whenever your daily wage changes.
+The first effective date will automatically follow your Employment Start Date.
 </p>
 
 <table>
 <thead>
 <tr>
-<th>Effective Date</th>
-<th>Monthly Basic Salary (₱)</th>
-<th>Action</th>
+    <th>Effective Date</th>
+    <th>Daily Basic Wage (₱)</th>
+    <th>Action</th>
 </tr>
 </thead>
 <tbody id="history"></tbody>
 </table>
 
-<button class="green" onclick="addSalary()">+ ADD SALARY CHANGE</button>
+<button class="green" onclick="addSalary()">
++ ADD WAGE CHANGE
+</button>
+
+<h3 class="section">WORK SCHEDULE</h3>
+
+<div class="grid">
+
+<div>
+    <label>Work Schedule</label>
+    <select id="workSchedule">
+        <option value="6">6-Day Workweek (Monday–Saturday)</option>
+        <option value="5">5-Day Workweek (Monday–Friday)</option>
+        <option value="custom">Custom Workweek</option>
+    </select>
+</div>
+
+<div id="customDaysBox" style="display:none">
+
+    <label>Select Working Days</label>
+
+    <div class="weekday-options">
+        <label><input type="checkbox" class="workday" value="1" checked> Monday</label>
+        <label><input type="checkbox" class="workday" value="2" checked> Tuesday</label>
+        <label><input type="checkbox" class="workday" value="3" checked> Wednesday</label>
+        <label><input type="checkbox" class="workday" value="4" checked> Thursday</label>
+        <label><input type="checkbox" class="workday" value="5" checked> Friday</label>
+        <label><input type="checkbox" class="workday" value="6"> Saturday</label>
+        <label><input type="checkbox" class="workday" value="0"> Sunday</label>
+    </div>
+
+</div>
+
+</div>
+
+<p class="note">
+Select your normal working days. Only scheduled working days
+are counted when computing daily-paid basic salary.
+</p>
+
+<h3 class="section">UNPAID ABSENCES</h3>
+
+<p class="note">
+Enter the number of unpaid working days missed each month.
+Do not include regular rest days or paid absences.
+Decimal values are accepted for partial-day absences.
+</p>
+
+<table>
+<thead>
+<tr>
+    <th>Month</th>
+    <th>Unpaid Absence Days</th>
+</tr>
+</thead>
+<tbody id="absenceBreakdown"></tbody>
+</table>
 
 <h3 class="section">MONTHLY SALARY BREAKDOWN</h3>
 
 <table class="salary-table">
 <thead>
 <tr>
-<th>Month</th>
-<th>Basic Salary Earned (₱)</th>
+    <th>Month</th>
+    <th>Working Days</th>
+    <th>Unpaid Days</th>
+    <th>Basic Salary Earned (₱)</th>
 </tr>
 </thead>
+
 <tbody id="monthlyBreakdown"></tbody>
+
 <tfoot>
 <tr>
-<th>TOTAL BASIC SALARY</th>
-<th id="totalSalary">₱0.00</th>
+    <th colspan="3">TOTAL BASIC SALARY</th>
+    <th id="totalSalary">₱0.00</th>
 </tr>
 </tfoot>
 </table>
 
 <div class="summary">
+
 <h3>13TH MONTH PAY RESULT</h3>
-<p>Employee: <strong id="resultName">Not specified</strong></p>
-<p>Total Basic Salary: <strong id="totalDisplay">₱0.00</strong></p>
+
+<p>
+Employee:
+<strong id="resultName">Not specified</strong>
+</p>
+
+<p>
+Total Basic Salary:
+<strong id="totalDisplay">₱0.00</strong>
+</p>
+
 <p>Estimated 13th Month Pay:</p>
+
 <div class="result" id="payResult">₱0.00</div>
+
 </div>
 
 <h3 class="section">PAYMENT DEADLINE COUNTDOWN</h3>
 
 <div class="countdown">
+
 <div class="time">
-<strong id="days">00</strong><span>DAYS</span>
+    <strong id="days">00</strong>
+    <span>DAYS</span>
 </div>
+
 <div class="time">
-<strong id="hours">00</strong><span>HOURS</span>
+    <strong id="hours">00</strong>
+    <span>HOURS</span>
 </div>
+
 <div class="time">
-<strong id="minutes">00</strong><span>MINUTES</span>
+    <strong id="minutes">00</strong>
+    <span>MINUTES</span>
 </div>
+
 <div class="time">
-<strong id="seconds">00</strong><span>SECONDS</span>
+    <strong id="seconds">00</strong>
+    <span>SECONDS</span>
 </div>
+
 </div>
 
 <p id="countdownStatus" style="text-align:center;font-weight:bold"></p>
 
 <div style="margin-top:25px">
-<button class="primary" onclick="calculate()">CALCULATE</button>
-<button class="gray" onclick="window.print()">PRINT / SAVE PDF</button>
-<button class="red" onclick="resetAll()">RESET ALL</button>
+
+<button class="primary" onclick="calculate()">
+CALCULATE
+</button>
+
+<button class="gray" onclick="window.print()">
+PRINT / SAVE PDF
+</button>
+
+<button class="red" onclick="resetAll()">
+RESET ALL
+</button>
+
 </div>
 
 <p class="note">
-Calculation basis: Estimated 13th month pay is total basic salary actually earned during the calendar year divided by 12. This calculator prorates salary periods by calendar days for salary changes and employment start/end dates. For a reliable payroll result, verify the daily-rate divisor and actual basic salary earned against the applicable payroll rules. Unpaid absences and other adjustments may affect actual earnings.
+<strong>Calculation basis:</strong>
+
+For daily-paid employees, basic salary earned is calculated
+using the applicable daily basic wage multiplied by scheduled
+working days actually worked.
+
+Unpaid absences are deducted using the applicable daily rate.
+
+Estimated 13th month pay is the total basic salary earned
+during the calendar year divided by 12.
+
+This calculator assumes scheduled working days are paid when
+worked. It does not automatically adjust for holidays,
+overtime, premiums, or other payroll-specific rules.
+Verify the actual basic salary earned and applicable Philippine
+labor rules before finalizing payroll.
 </p>
 
 </div>
@@ -218,20 +408,14 @@ Calculation basis: Estimated 13th month pay is total basic salary actually earne
 <script>
 
 const months=[
-"January","February","March","April",
-"May","June","July","August",
-"September","October","November","December"
+    "January","February","March","April",
+    "May","June","July","August",
+    "September","October","November","December"
 ];
 
 const history=document.getElementById("history");
 const breakdown=document.getElementById("monthlyBreakdown");
-
-function localDate(date){
-    const y=date.getFullYear();
-    const m=String(date.getMonth()+1).padStart(2,"0");
-    const d=String(date.getDate()).padStart(2,"0");
-    return `${y}-${m}-${d}`;
-}
+const absenceBreakdown=document.getElementById("absenceBreakdown");
 
 function money(value){
     return "₱"+value.toLocaleString("en-PH",{
@@ -240,33 +424,22 @@ function money(value){
     });
 }
 
-function addSalary(date="",amount=""){
-    const row=document.createElement("tr");
-
-    row.innerHTML=`
-    <td><input type="date" class="effective" value="${date}"></td>
-    <td><input type="number" class="amount" min="0" step="0.01" value="${amount}" placeholder="0.00"></td>
-    <td><button class="red remove-btn" type="button">REMOVE</button></td>
-    `;
-
-    row.querySelector(".remove-btn").onclick=()=>{
-        row.remove();
-        calculate();
-    };
-
-    row.querySelectorAll("input").forEach(input=>{
-        input.addEventListener("input",calculate);
-        input.addEventListener("change",calculate);
-    });
-
-    history.appendChild(row);
-    calculate();
-}
-
 function getDate(value){
     if(!value)return null;
+
     const [y,m,d]=value.split("-").map(Number);
+
     return new Date(y,m-1,d);
+}
+
+function formatDate(date){
+    if(!date)return "";
+
+    const y=date.getFullYear();
+    const m=String(date.getMonth()+1).padStart(2,"0");
+    const d=String(date.getDate()).padStart(2,"0");
+
+    return `${y}-${m}-${d}`;
 }
 
 function addDays(date,days){
@@ -279,22 +452,205 @@ function dayDifference(a,b){
     return Math.round((b-a)/86400000);
 }
 
+
+// FIRST EFFECTIVE DATE SYNCHRONIZATION
+
+function syncFirstEffectiveDate(){
+
+    const startValue=document.getElementById("startDate").value;
+
+    const firstRow=history.querySelector("tr");
+
+    if(!firstRow)return;
+
+    const effective=firstRow.querySelector(".effective");
+
+    // Only synchronize the first wage record.
+    // Subsequent wage changes remain independent.
+
+    effective.value=startValue;
+
+    calculate();
+}
+
+
+// ADD DAILY WAGE RECORD
+
+function addSalary(date="",amount=""){
+
+    const row=document.createElement("tr");
+
+    const isFirst=history.children.length===0;
+
+    // First effective date follows employment start date.
+    const effectiveDate=isFirst
+        ? document.getElementById("startDate").value
+        : date;
+
+    row.innerHTML=`
+        <td>
+            <input type="date" class="effective"
+            value="${effectiveDate}">
+        </td>
+
+        <td>
+            <input type="number" class="amount"
+            min="0" step="0.01"
+            value="${amount}" placeholder="0.00">
+        </td>
+
+        <td>
+            <button class="red remove-btn" type="button">
+                REMOVE
+            </button>
+        </td>
+    `;
+
+    row.querySelector(".remove-btn").onclick=()=>{
+
+        row.remove();
+
+        // If the first row is removed, the next row
+        // becomes the first wage record.
+
+        const newFirst=history.querySelector("tr");
+
+        if(newFirst){
+            newFirst.querySelector(".effective").value=
+                document.getElementById("startDate").value;
+        }
+
+        calculate();
+    };
+
+    row.querySelectorAll("input").forEach(input=>{
+        input.addEventListener("input",calculate);
+        input.addEventListener("change",calculate);
+    });
+
+    history.appendChild(row);
+
+    calculate();
+}
+
+
+// WORKING DAYS
+
+function getWorkingDays(){
+
+    const schedule=document.getElementById("workSchedule").value;
+
+    if(schedule==="6"){
+        return [1,2,3,4,5,6];
+    }
+
+    if(schedule==="5"){
+        return [1,2,3,4,5];
+    }
+
+    return [
+        ...document.querySelectorAll(".workday:checked")
+    ].map(x=>Number(x.value));
+}
+
+
+function countWorkingDays(from,to,workingDays){
+
+    let count=0;
+
+    const cursor=new Date(from);
+
+    while(cursor<to){
+
+        if(workingDays.includes(cursor.getDay())){
+            count++;
+        }
+
+        cursor.setDate(cursor.getDate()+1);
+    }
+
+    return count;
+}
+
+
+// ABSENCE INPUTS
+
+function buildAbsenceRows(){
+
+    absenceBreakdown.innerHTML="";
+
+    months.forEach((month,index)=>{
+
+        const tr=document.createElement("tr");
+
+        tr.innerHTML=`
+            <td>${month}</td>
+
+            <td>
+                <input type="number"
+                class="absence-days"
+                data-month="${index}"
+                min="0"
+                step="0.5"
+                value="0">
+            </td>
+        `;
+
+        tr.querySelector("input").addEventListener(
+            "input",calculate
+        );
+
+        absenceBreakdown.appendChild(tr);
+    });
+}
+
+
+// MAIN CALCULATION
+
 function calculate(){
 
-    const start=getDate(document.getElementById("startDate").value);
-    const last=getDate(document.getElementById("lastDate").value);
+    const start=getDate(
+        document.getElementById("startDate").value
+    );
 
-    const year=2026;
+    const last=getDate(
+        document.getElementById("lastDate").value
+    );
+
+    const year=Number(
+        document.getElementById("year").value
+    );
+
+    if(!Number.isInteger(year) || year<2000 || year>2100){
+        return;
+    }
+
     const yearStart=new Date(year,0,1);
-    const yearEnd=new Date(year,11,31);
+    const yearEnd=new Date(year+1,0,1);
+
+    // READ DAILY WAGE HISTORY
 
     const rows=[...history.querySelectorAll("tr")];
 
     const records=rows.map(row=>({
-        date:getDate(row.querySelector(".effective").value),
-        salary:Math.max(0,Number(row.querySelector(".amount").value)||0)
-    })).filter(x=>x.date && x.salary>=0)
+
+        date:getDate(
+            row.querySelector(".effective").value
+        ),
+
+        salary:Math.max(
+            0,
+            Number(row.querySelector(".amount").value)||0
+        )
+
+    })).filter(x=>x.date && x.salary>0)
       .sort((a,b)=>a.date-b.date);
+
+    const workingDays=getWorkingDays();
+
+    const absenceInputs=[
+        ...absenceBreakdown.querySelectorAll(".absence-days")
+    ];
 
     let total=0;
 
@@ -305,18 +661,24 @@ function calculate(){
         const monthStart=new Date(year,index,1);
         const monthEnd=new Date(year,index+1,1);
 
-        let periodStart=new Date(Math.max(
+        // EMPLOYMENT PERIOD WITHIN MONTH
+
+        const periodStart=new Date(Math.max(
             monthStart.getTime(),
             yearStart.getTime(),
             start ? start.getTime() : yearStart.getTime()
         ));
 
-        let periodEnd=new Date(Math.min(
+        const periodEnd=new Date(Math.min(
             monthEnd.getTime(),
-            last ? addDays(last,1).getTime() : yearEnd.getTime()+86400000
+            yearEnd.getTime(),
+            last ? addDays(last,1).getTime()
+                : yearEnd.getTime()
         ));
 
-        let earned=0;
+        let grossEarned=0;
+        let activeWorkingDays=0;
+        let weightedDailyRate=0;
 
         if(periodStart<periodEnd){
 
@@ -324,69 +686,140 @@ function calculate(){
 
             while(cursor<periodEnd){
 
+                // FIND THE MOST RECENT EFFECTIVE DAILY RATE
+                // THAT IS ON OR BEFORE THE CURRENT DATE.
+
                 let currentRate=null;
-                let nextChange=periodEnd;
+
+                let nextChange=new Date(periodEnd);
 
                 for(const record of records){
 
                     if(record.date<=cursor){
+
                         currentRate=record.salary;
+
                     }else if(record.date<nextChange){
-                        nextChange=record.date;
+
+                        nextChange=new Date(record.date);
+
                     }
                 }
 
+                // APPLY THE DAILY RATE FROM ITS EFFECTIVE DATE.
+                // THIS ALSO WORKS WHEN THE FIRST EFFECTIVE DATE
+                // IS EXACTLY THE EMPLOYMENT START DATE.
+
                 if(currentRate!==null){
 
-                    const days=dayDifference(cursor,nextChange);
-                    const daysInMonth=new Date(
-                        cursor.getFullYear(),
-                        cursor.getMonth()+1,0
-                    ).getDate();
+                    const scheduledDays=countWorkingDays(
+                        cursor,
+                        nextChange,
+                        workingDays
+                    );
 
-                    earned+=currentRate/daysInMonth*days;
+                    grossEarned+=currentRate*scheduledDays;
+
+                    activeWorkingDays+=scheduledDays;
+
+                    weightedDailyRate+=currentRate*scheduledDays;
                 }
 
                 cursor=new Date(nextChange);
             }
         }
 
+        // UNPAID ABSENCES
+
+        const requestedAbsences=Math.max(
+            0,
+            Number(absenceInputs[index]?.value)||0
+        );
+
+        const absenceDays=Math.min(
+            requestedAbsences,
+            activeWorkingDays
+        );
+
+        // WEIGHTED DAILY WAGE
+
+        const averageDailyRate=activeWorkingDays
+            ? weightedDailyRate/activeWorkingDays
+            : 0;
+
+        const absenceDeduction=Math.min(
+            grossEarned,
+            absenceDays*averageDailyRate
+        );
+
+        // FINAL EARNED BASIC SALARY
+
+        const earned=Math.max(
+            0,
+            grossEarned-absenceDeduction
+        );
+
         total+=earned;
 
         const tr=document.createElement("tr");
+
         tr.innerHTML=`
             <td>${month}</td>
+            <td>${activeWorkingDays}</td>
+            <td>${absenceDays.toLocaleString("en-PH")}</td>
             <td>${money(earned)}</td>
         `;
+
         breakdown.appendChild(tr);
+
     });
 
-    document.getElementById("totalSalary").textContent=money(total);
-    document.getElementById("totalDisplay").textContent=money(total);
-    document.getElementById("payResult").textContent=money(total/12);
+    // DISPLAY RESULTS
+
+    document.getElementById("totalSalary").textContent=
+        money(total);
+
+    document.getElementById("totalDisplay").textContent=
+        money(total);
+
+    document.getElementById("payResult").textContent=
+        money(total/12);
 
     document.getElementById("resultName").textContent=
-        document.getElementById("employee").value || "Not specified";
+        document.getElementById("employee").value
+        || "Not specified";
 }
+
+
+// COUNTDOWN
 
 function updateCountdown(){
 
     const value=document.getElementById("deadline").value;
 
     if(!value){
+
         document.getElementById("countdownStatus").textContent=
             "Please enter the payment deadline.";
+
+        ["days","hours","minutes","seconds"].forEach(id=>{
+            document.getElementById(id).textContent="00";
+        });
+
         return;
     }
 
     const difference=new Date(value).getTime()-Date.now();
 
     if(difference<=0){
+
         ["days","hours","minutes","seconds"].forEach(id=>{
             document.getElementById(id).textContent="00";
         });
+
         document.getElementById("countdownStatus").textContent=
             "Payment deadline has passed.";
+
         return;
     }
 
@@ -406,31 +839,98 @@ function updateCountdown(){
         "Time remaining until payment deadline";
 }
 
+
+// RESET
+
 function resetAll(){
 
-    if(!confirm("Clear all employee information and salary records?"))
+    if(!confirm(
+        "Clear all employee information and salary records?"
+    )){
         return;
+    }
 
-    ["employee","startDate","lastDate","deadline"].forEach(id=>{
+    [
+        "employee",
+        "startDate",
+        "lastDate",
+        "deadline"
+    ].forEach(id=>{
         document.getElementById(id).value="";
     });
 
+    document.getElementById("year").value=2026;
+
     history.innerHTML="";
+
+    absenceBreakdown.querySelectorAll(".absence-days")
+    .forEach(input=>{
+        input.value="0";
+    });
+
+    document.getElementById("workSchedule").value="6";
+
+    document.getElementById("customDaysBox").style.display="none";
+
+    document.querySelectorAll(".workday").forEach(input=>{
+        input.checked=[1,2,3,4,5].includes(Number(input.value));
+    });
+
     addSalary();
+
     calculate();
+
     updateCountdown();
 }
 
-document.querySelectorAll("#employee,#startDate,#lastDate").forEach(input=>{
+
+// EVENT LISTENERS
+
+document.getElementById("workSchedule").addEventListener(
+    "change",()=>{
+
+        document.getElementById("customDaysBox").style.display=
+            document.getElementById("workSchedule").value==="custom"
+            ? "block"
+            : "none";
+
+        calculate();
+    }
+);
+
+document.querySelectorAll(".workday").forEach(input=>{
+    input.addEventListener("change",calculate);
+});
+
+// EMPLOYMENT START DATE AUTOMATICALLY UPDATES
+// THE FIRST EFFECTIVE DATE.
+
+document.getElementById("startDate").addEventListener(
+    "change",syncFirstEffectiveDate
+);
+
+document.querySelectorAll(
+    "#employee,#lastDate,#year"
+).forEach(input=>{
+
     input.addEventListener("input",calculate);
     input.addEventListener("change",calculate);
 });
 
-document.getElementById("deadline").addEventListener("change",updateCountdown);
+document.getElementById("deadline").addEventListener(
+    "change",updateCountdown
+);
+
+
+// INITIALIZE
+
+buildAbsenceRows();
 
 addSalary();
+
 setInterval(updateCountdown,1000);
 
 </script>
+
 </body>
 </html>
