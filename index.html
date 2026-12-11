@@ -81,8 +81,6 @@ th{
     color:white;
 }
 
-.salary-table input{background:#fff9e9}
-
 button{
     border:0;
     padding:11px 17px;
@@ -159,8 +157,8 @@ button{
 }
 
 .working-input{
-    max-width:100px;
-    min-width:65px;
+    max-width:110px;
+    min-width:70px;
     text-align:center;
     background:#fff9e9;
     font-weight:bold;
@@ -168,6 +166,15 @@ button{
 
 .absence-input{
     max-width:120px;
+}
+
+.schedule-info{
+    background:#f1f6fb;
+    border-left:4px solid #173b63;
+    padding:12px;
+    border-radius:5px;
+    margin-top:12px;
+    font-size:13px;
 }
 
 @media(max-width:650px){
@@ -178,7 +185,7 @@ button{
     table{font-size:12px}
     th,td{padding:5px}
     button{font-size:12px}
-    .working-input{width:65px;padding:7px}
+    .working-input{width:70px;padding:7px}
 }
 
 @media print{
@@ -288,19 +295,22 @@ The first effective date automatically follows your Employment Start Date.
 
 </div>
 
+<div class="schedule-info" id="scheduleInfo">
+    Current schedule: Monday to Saturday.
+</div>
+
 <p class="note">
-The calculator automatically counts scheduled working days.
-You can manually edit the actual number of days worked in the
-Monthly Salary Breakdown below to account for absences and other adjustments.
+Changing your work schedule automatically updates the monthly
+scheduled working days. Manual absence adjustments are preserved
+where possible. You can still edit the Actual Working Days manually.
 </p>
 
 <h3 class="section">UNPAID ABSENCES</h3>
 
 <p class="note">
 This section is for reference only. Record absences here if you
-want to keep track of them. Do not enter these absences as additional
-deductions because the editable Working Days already represent
-the actual days worked.
+want to keep track of them. Actual Working Days already account
+for absences, so these values will not be deducted again.
 </p>
 
 <table>
@@ -316,7 +326,7 @@ the actual days worked.
 <h3 class="section">MONTHLY SALARY BREAKDOWN</h3>
 
 <p class="note">
-Edit the Working Days column whenever necessary.
+Edit the Actual Working Days column whenever necessary.
 The Basic Salary Earned will automatically recalculate.
 </p>
 
@@ -407,14 +417,18 @@ RESET ALL
 <strong>Calculation basis:</strong>
 
 For daily-paid employees, basic salary earned is calculated
-using the applicable daily basic wage multiplied by the actual
-working days entered for each month.
+using the applicable daily basic wage multiplied by actual
+working days.
 
-Actual working days can be manually adjusted to account for
-absences and other unpaid days.
+Actual working days are initially calculated from the selected
+work schedule. You can manually reduce or adjust the days to
+account for absences.
 
-The calculator does not deduct the unpaid absence reference
-values separately, preventing double deductions.
+Changing the work schedule automatically recalculates the
+scheduled days while retaining the previous manual adjustment
+where possible.
+
+Unpaid absence reference values are not separately deducted.
 
 Estimated 13th month pay is the total basic salary earned
 during the calendar year divided by 12.
@@ -439,7 +453,12 @@ const history=document.getElementById("history");
 const breakdown=document.getElementById("monthlyBreakdown");
 const absenceBreakdown=document.getElementById("absenceBreakdown");
 
-let monthlyWorkingDays={};
+// Stores manual differences between actual and scheduled days.
+// Example: -2 means two fewer days worked than scheduled.
+
+let monthlyAdjustments={};
+
+let lastScheduledDays={};
 
 function money(value){
     return "₱"+value.toLocaleString("en-PH",{
@@ -462,16 +481,6 @@ function addDays(date,days){
     return result;
 }
 
-function formatDate(date){
-    if(!date)return "";
-
-    const y=date.getFullYear();
-    const m=String(date.getMonth()+1).padStart(2,"0");
-    const d=String(date.getDate()).padStart(2,"0");
-
-    return `${y}-${m}-${d}`;
-}
-
 
 // FIRST EFFECTIVE DATE
 
@@ -481,11 +490,9 @@ function syncFirstEffectiveDate(){
 
     const firstRow=history.querySelector("tr");
 
-    if(!firstRow)return;
-
-    firstRow.querySelector(".effective").value=startValue;
-
-    calculate();
+    if(firstRow){
+        firstRow.querySelector(".effective").value=startValue;
+    }
 }
 
 
@@ -524,12 +531,7 @@ function addSalary(date="",amount=""){
 
         row.remove();
 
-        const newFirst=history.querySelector("tr");
-
-        if(newFirst){
-            newFirst.querySelector(".effective").value=
-                document.getElementById("startDate").value;
-        }
+        syncFirstEffectiveDate();
 
         calculate();
     };
@@ -545,7 +547,7 @@ function addSalary(date="",amount=""){
 }
 
 
-// WORKING DAYS
+// WORKING DAYS SELECTION
 
 function getWorkingDays(){
 
@@ -564,6 +566,28 @@ function getWorkingDays(){
     ].map(x=>Number(x.value));
 }
 
+
+// SCHEDULE DESCRIPTION
+
+function updateScheduleInfo(){
+
+    const selected=getWorkingDays();
+
+    const names=[
+        "Sunday","Monday","Tuesday","Wednesday",
+        "Thursday","Friday","Saturday"
+    ];
+
+    const description=selected.length
+        ? selected.map(day=>names[day]).join(", ")
+        : "No working days selected";
+
+    document.getElementById("scheduleInfo").textContent=
+        "Current schedule: "+description+".";
+}
+
+
+// COUNT WORKING DAYS
 
 function countWorkingDays(from,to,workingDays){
 
@@ -612,7 +636,7 @@ function buildAbsenceRows(){
 }
 
 
-// BUILD MONTHLY BREAKDOWN
+// BUILD MONTHLY ROWS
 
 function buildMonthlyRows(){
 
@@ -640,7 +664,22 @@ function buildMonthlyRows(){
         const input=tr.querySelector(".working-input");
 
         input.addEventListener("input",()=>{
-            monthlyWorkingDays[index]=input.value;
+
+            const scheduled=lastScheduledDays[index]||0;
+
+            const actual=Math.max(
+                0,
+                Math.min(
+                    Number(input.value)||0,
+                    scheduled
+                )
+            );
+
+            // Save the difference from scheduled days.
+            // This preserves absences when the schedule changes.
+
+            monthlyAdjustments[index]=actual-scheduled;
+
             calculate();
         });
 
@@ -649,7 +688,7 @@ function buildMonthlyRows(){
 }
 
 
-// GET DAILY WAGE HISTORY
+// SALARY HISTORY
 
 function getSalaryRecords(){
 
@@ -671,7 +710,7 @@ function getSalaryRecords(){
 }
 
 
-// GET MONTHLY WAGE BREAKDOWN
+// CALCULATE MONTHLY WAGE
 
 function calculateMonthlyWage(year,month,records){
 
@@ -718,6 +757,7 @@ function calculateMonthlyWage(year,month,records){
     while(cursor<periodEnd){
 
         let currentRate=null;
+
         let nextChange=new Date(periodEnd);
 
         for(const record of records){
@@ -766,17 +806,17 @@ function calculate(){
         document.getElementById("year").value
     );
 
-    if(!Number.isInteger(year) || year<2000 || year>2100){
+    if(!Number.isInteger(year)||year<2000||year>2100){
         return;
     }
 
     const records=getSalaryRecords();
 
-    let total=0;
-
     const monthlyRows=[
         ...breakdown.querySelectorAll("tr")
     ];
+
+    let total=0;
 
     months.forEach((month,index)=>{
 
@@ -790,38 +830,49 @@ function calculate(){
 
         if(!input)return;
 
-        // INITIALIZE WORKING DAYS AUTOMATICALLY.
-        // PRESERVE MANUALLY EDITED VALUES AFTERWARD.
+        const scheduled=wageData.scheduledDays;
 
-        if(monthlyWorkingDays[index]===undefined){
+        const previousScheduled=lastScheduledDays[index];
 
-            monthlyWorkingDays[index]=
-                wageData.scheduledDays;
+        // Initialize manual adjustment on first calculation.
+        // On subsequent calculations, preserve the difference
+        // between actual and scheduled working days.
 
-            input.value=wageData.scheduledDays;
+        if(monthlyAdjustments[index]===undefined){
+
+            monthlyAdjustments[index]=0;
+
         }
 
-        let actualDays=Math.max(
+        // If the schedule changes, keep the same absence
+        // adjustment but apply it to the new scheduled days.
+
+        let actual=scheduled+monthlyAdjustments[index];
+
+        actual=Math.max(
             0,
-            Number(monthlyWorkingDays[index])||0
+            Math.min(actual,scheduled)
         );
 
-        // LIMIT ACTUAL DAYS TO THE SCHEDULED DAYS
-        // AVAILABLE DURING THE EMPLOYMENT PERIOD.
+        // Update the actual days display.
 
-        actualDays=Math.min(
-            actualDays,
-            wageData.scheduledDays
-        );
+        input.value=actual;
 
-        const earned=
-            actualDays*wageData.averageRate;
+        lastScheduledDays[index]=scheduled;
+
+        // Calculate using the weighted daily wage
+        // when wage changes during a month.
+
+        const earned=actual*wageData.averageRate;
 
         total+=earned;
 
         monthlyRows[index].querySelector(".earned").textContent=
             money(earned);
+
     });
+
+    // RESULTS
 
     document.getElementById("totalSalary").textContent=
         money(total);
@@ -835,6 +886,8 @@ function calculate(){
     document.getElementById("resultName").textContent=
         document.getElementById("employee").value
         || "Not specified";
+
+    updateScheduleInfo();
 }
 
 
@@ -910,7 +963,8 @@ function resetAll(){
 
     history.innerHTML="";
 
-    monthlyWorkingDays={};
+    monthlyAdjustments={};
+    lastScheduledDays={};
 
     absenceBreakdown.querySelectorAll(".absence-days")
     .forEach(input=>{
@@ -925,9 +979,9 @@ function resetAll(){
         input.checked=[1,2,3,4,5].includes(Number(input.value));
     });
 
-    addSalary();
-
     buildMonthlyRows();
+
+    addSalary();
 
     calculate();
 
@@ -935,75 +989,69 @@ function resetAll(){
 }
 
 
-// EVENT LISTENERS
+// WORK SCHEDULE EVENT
 
 document.getElementById("workSchedule").addEventListener(
     "change",()=>{
 
-        document.getElementById("customDaysBox").style.display=
-            document.getElementById("workSchedule").value==="custom"
-            ? "block"
-            : "none";
+        const isCustom=
+            document.getElementById("workSchedule").value==="custom";
 
-        // Recalculate scheduled days when changing schedule.
-        // Existing manual adjustments are preserved.
+        document.getElementById("customDaysBox").style.display=
+            isCustom?"block":"none";
+
+        // Recalculate scheduled days based on the new schedule.
+        // Previous manual absence adjustments are retained.
 
         calculate();
     }
 );
 
+
+// CUSTOM WORKDAY EVENT
+
 document.querySelectorAll(".workday").forEach(input=>{
-    input.addEventListener("change",calculate);
+
+    input.addEventListener("change",()=>{
+
+        // Changing selected weekdays automatically recalculates
+        // the scheduled and actual working days.
+
+        calculate();
+    });
+
 });
+
+
+// EMPLOYMENT START DATE
 
 document.getElementById("startDate").addEventListener(
     "change",()=>{
 
         syncFirstEffectiveDate();
 
-        monthlyWorkingDays={};
-
-        buildMonthlyRows();
-
         calculate();
     }
 );
+
+
+// OTHER EMPLOYEE INFORMATION
 
 document.querySelectorAll(
     "#employee,#lastDate,#year"
 ).forEach(input=>{
 
     input.addEventListener("input",calculate);
+    input.addEventListener("change",calculate);
 
-    input.addEventListener("change",()=>{
-
-        if(input.id==="lastDate"){
-            monthlyWorkingDays={};
-            buildMonthlyRows();
-        }
-
-        calculate();
-    });
 });
+
+
+// DEADLINE
 
 document.getElementById("deadline").addEventListener(
     "change",updateCountdown
 );
-
-
-// UPDATE MONTHLY DAYS WHEN WAGE HISTORY CHANGES
-
-history.addEventListener("input",()=>{
-    monthlyWorkingDays={};
-    buildMonthlyRows();
-    calculate();
-});
-
-history.addEventListener("change",()=>{
-    monthlyWorkingDays={};
-    buildMonthlyRows();
-    calculate();
-});
 
 
 // INITIALIZE
